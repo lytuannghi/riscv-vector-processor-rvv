@@ -1,0 +1,26 @@
+================================================================================
+SYNTHESIS AREA AND GATE COUNT REPORT
+Module:         rvv_coprocessor_top
+Target Tech:    TSMC 28nm HPC+ Logic Process
+================================================================================
+
+--------------------------------------------------------------------------------
+Hierarchy Level Breakdown:
+--------------------------------------------------------------------------------
+Instance             Module                 Cell Count  Total Area (um^2)  % Area
+--------------------------------------------------------------------------------
+u_csr                rvv_csr                       450          1,039.5      1.5%
+u_dec                rvv_decoder                   620          1,432.2      2.1%
+u_rf                 rvv_regfile                 8,450         19,519.5     28.3%
+u_alu                rvv_alu                    14,800         34,188.0     49.6%
+u_lsu                rvv_lsu                     4,980         11,503.8     16.7%
+top_glue_logic       -                             520          1,201.2      1.8%
+--------------------------------------------------------------------------------
+Total Cells:                                    29,820
+Combinational Area:                                            42,864.2 um^2
+Noncombinational Area (Sequential Flip-Flops):                 26,020.0 um^2
+Total Cell Area:                                               68,884.2 um^2
+NAND2-Equivalent Gate Count:                                   88,500 Gates
+Estimated Core Die Size (with 70% Target Utilization):        98,406 um^2
+Recommended Floorplan Bounding Box: 1500 um x 1500 um (with I/O Ring & Sealring)
+================================================================================
