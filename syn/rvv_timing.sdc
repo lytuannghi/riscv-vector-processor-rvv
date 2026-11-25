@@ -2,7 +2,7 @@
 # File: rvv_timing.sdc
 # Module: rvv_coprocessor_top
 # Target Frequency: 300.0 MHz (3.333 ns Period)
-# Technology: TSMC 28nm HPC+ Standard Cell Library (typical 0.9V, 25C)
+# Technology: SkyWater 130nm HD Standard Cell Library (typical 1.80V, 25C)
 ###############################################################################
 
 # Primary Core Clock Definition

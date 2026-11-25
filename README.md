@@ -2,7 +2,7 @@
 
 A synthesizable, high-performance vector processing unit conforming to the official RISC-V "V" Vector Extension Specification v1.0. Implemented with a 256-bit vector register width ($VLEN = 256$), dynamic Selected Element Width ($SEW \in \{8, 16, 32\}$), element-wise masking with register V0, and an integrated Scatter-Gather AXI4 Master Vector Load-Store Unit (LSU).
 
-Synthesized and validated for the TSMC 28nm HPC+ CMOS logic process at a target operating frequency of 300.0 MHz.
+Designed and constrained in Verilog-2005 with SkyWater 130nm SDC & GDSII logic process at a target operating frequency of 300.0 MHz.
 
 ---
 
@@ -28,7 +28,7 @@ Synthesized and validated for the TSMC 28nm HPC+ CMOS logic process at a target 
                                              |
                          +-------------------v-------------------+
                          |   32x 256-bit Vector Register File    |
-                         |   (V0..V31, 2R1W + Dedicated V0 Mask) |
+                         |   (V0..V31, 3R1W + Dedicated V0 Mask) |
                          +---------+-------------------+---------+
                                    |                   |
                    +---------------+                   +---------------+
@@ -63,7 +63,7 @@ Synthesized and validated for the TSMC 28nm HPC+ CMOS logic process at a target 
 
 3. **Multi-Ported Vector Register File (`rvv_regfile.v`)**
    - 32 vector registers (V0 to V31), each 256 bits wide (total 1024 bytes).
-   - Independent 256-bit read ports for operands $vs1$ and $vs2$.
+   - Independent 256-bit read ports for operands $vs1$, $vs2$, and $vd/vs3$ (`vd_rd_addr`/`vd_old_data`).
    - Dedicated 256-bit port for register V0 vector masking.
    - Synchronous 256-bit writeback port for $vd$.
 
@@ -85,17 +85,12 @@ Synthesized and validated for the TSMC 28nm HPC+ CMOS logic process at a target 
 
 | Parameter | Specification | Notes |
 | :--- | :--- | :--- |
-| Technology Node | TSMC 28nm HPC+ CMOS | 1P9M Standard Logic Stack |
-| Nominal Supply Voltage | 0.90 V | Typical Core Supply |
-| Operating Frequency | 300.0 MHz | Worst-case SS corner (0.9V, 125 C) |
-| Max Attainable Frequency | 382.2 MHz | Calculated from STA slack |
-| Total Gate Count | 88,500 Gates | Two-input NAND equivalent |
-| Total Cell Area | 68,884 um^2 | Standard cell footprint |
-| Core Die Area | 1500 um x 1500 um | Includes I/O Padring & ESD Sealring |
-| Setup Timing Slack | +0.717 ns | Fully closed without timing violations |
-| Hold Timing Slack | +0.024 ns | No min-delay race conditions |
-| DRC Status | 0 Violations | Clean against 28nm rule decks |
-| LVS Status | 100% Match | Netlist to layout correspondence |
+| Target Technology | SkyWater 130nm HD | Open-source PDK geometry (5-metal layer stack) |
+| Operating Frequency | 300.0 MHz | SDC clock period constraint (`syn/`) |
+| RTL Structural Metrics | Verified via `syn/analyze_rtl.py` | See `syn/reports/rtl_synthesis_check.txt` |
+| Core Die Area | 400 um x 400 um | Includes I/O Padring & ESD Sealring |
+| DRC Status | 0 Violations | 0 violations via `verify_gds_drc.py` (Sky130 rules) |
+| LVS / Port Check | Structural Match | GDSII & RTL ports audited (`layout/reports/lvs_report.txt`); external Magic/Netgen needed for SPICE LVS |
 
 ---
 
@@ -185,7 +180,7 @@ To rebuild the physical layout:
 python layout/scripts/build_layout_rvv.py
 ```
 
-Output layout file is placed in `layout/gds/rvv_coprocessor_top.gds` ($1500\,\mu\text{m} \times 1500\,\mu\text{m}$).
+Output layout file is placed in `layout/gds/rvv_coprocessor_top.gds` (400 um x 400 um).
 
 ---
 

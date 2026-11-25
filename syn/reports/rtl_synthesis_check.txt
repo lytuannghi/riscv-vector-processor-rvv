@@ -1,0 +1,25 @@
+================================================================================
+RTL SYNTHESIS READINESS & CONSTRAINT REPORT: riscv-vector-processor-rvv
+Method : Static Verilog/SV Structural Parser + SDC Constraint Audit
+Note   : Foundry Gate-Level Netlist & STA require PDK Liberty (.lib) + Synopsys/OpenROAD
+================================================================================
+RTL Source Files Inspected : 6
+Code Lines (Non-Comment)   : 633
+Sequential Blocks          : 4
+Combinational Blocks       : 2
+Declared reg/logic Signals : 42
+
+MODULE BREAKDOWN:
+  rtl\alu\rvv_alu.v                             | modules=rvv_alu                      | loc= 100 | seq= 0 | comb= 1
+  rtl\core\rvv_csr.v                            | modules=rvv_csr                      | loc=  64 | seq= 1 | comb= 0
+  rtl\core\rvv_decoder.v                        | modules=rvv_decoder                  | loc=  69 | seq= 0 | comb= 1
+  rtl\lsu\rvv_lsu.v                             | modules=rvv_lsu                      | loc= 155 | seq= 1 | comb= 0
+  rtl\regfile\rvv_regfile.v                     | modules=rvv_regfile                  | loc=  35 | seq= 1 | comb= 0
+  rtl\rvv_coprocessor_top.v                     | modules=rvv_coprocessor_top          | loc= 210 | seq= 1 | comb= 0
+
+SDC CLOCK CONSTRAINTS:
+  rvv_timing.sdc: port=clk | period=3.33 ns | target=300.03 MHz
+
+ARITHMETIC DIVISION/MODULO OPERATORS DETECTED (1):
+  WARN: rtl\core\rvv_csr.v:38: assign vlenb = VLEN / 8; // 32 bytes
+================================================================================

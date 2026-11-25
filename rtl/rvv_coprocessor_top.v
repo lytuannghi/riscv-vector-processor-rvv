@@ -128,6 +128,7 @@ module rvv_coprocessor_top #(
     wire [VLEN-1:0] vs1_reg_data;
     wire [VLEN-1:0] vs2_reg_data;
     wire [VLEN-1:0] v0_mask;
+    wire [VLEN-1:0] vd_old_data;
     reg             vd_we;
     reg  [4:0]      vd_addr;
     reg  [VLEN-1:0] vd_write_data;
@@ -135,16 +136,18 @@ module rvv_coprocessor_top #(
     rvv_regfile #(
         .VLEN (VLEN)
     ) u_rf (
-        .clk      (clk),
-        .rst_n    (rst_n),
-        .vs1_addr (vs1),
-        .vs1_data (vs1_reg_data),
-        .vs2_addr (vs2),
-        .vs2_data (vs2_reg_data),
-        .v0_mask  (v0_mask),
-        .vd_we    (vd_we),
-        .vd_addr  (vd_addr),
-        .vd_data  (vd_write_data)
+        .clk        (clk),
+        .rst_n      (rst_n),
+        .vs1_addr   (vs1),
+        .vs1_data   (vs1_reg_data),
+        .vs2_addr   (vs2),
+        .vs2_data   (vs2_reg_data),
+        .vd_rd_addr (vd),
+        .vd_old_data(vd_old_data),
+        .v0_mask    (v0_mask),
+        .vd_we      (vd_we),
+        .vd_addr    (vd_addr),
+        .vd_data    (vd_write_data)
     );
 
     // Scalar broadcast for .vx instructions
@@ -163,7 +166,7 @@ module rvv_coprocessor_top #(
     ) u_alu (
         .vs1_data  (vs1_eff_data),
         .vs2_data  (vs2_reg_data),
-        .vd_old    (u_rf.vreg[vd]),
+        .vd_old    (vd_old_data),
         .v0_mask   (v0_mask),
         .alu_op    (alu_op),
         .sew       (cur_sew),
@@ -187,7 +190,7 @@ module rvv_coprocessor_top #(
         .base_addr    (rs1_val),
         .vl           (vl),
         .sew          (cur_sew),
-        .store_data   (vs2_reg_data),
+        .store_data   (vd_old_data),
         .load_data    (lsu_load_data),
         .lsu_done     (lsu_done),
         .lsu_busy     (lsu_busy),

@@ -110,6 +110,9 @@ module tb_rvv_processor;
     // Emulated Memory Model for AXI4 Load/Store
     reg [31:0] ram [0:63];
     reg [2:0]  r_beat;
+    reg [5:0]  ar_base;
+    reg [2:0]  w_beat;
+    reg [5:0]  aw_base;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             m_axi_arready <= 1'b1;
@@ -117,26 +120,44 @@ module tb_rvv_processor;
             m_axi_rdata   <= 32'd0;
             m_axi_rlast   <= 1'b0;
             r_beat        <= 3'd0;
+            ar_base       <= 6'd0;
 
             m_axi_awready <= 1'b1;
             m_axi_wready  <= 1'b1;
             m_axi_bvalid  <= 1'b0;
             m_axi_bresp   <= 2'b00;
+            w_beat        <= 3'd0;
+            aw_base       <= 6'd0;
 
             for (i = 0; i < 64; i = i + 1) begin
                 ram[i] <= 32'h1000 + i;
+            end
+            // V1 source words at byte addr 0x00 (words 0..7): 10, 20, ..., 80
+            ram[0] <= 32'd10; ram[1] <= 32'd20; ram[2] <= 32'd30; ram[3] <= 32'd40;
+            ram[4] <= 32'd50; ram[5] <= 32'd60; ram[6] <= 32'd70; ram[7] <= 32'd80;
+            // V2 source words at byte addr 0x20 (words 8..15): 1, 2, ..., 8
+            ram[8]  <= 32'd1; ram[9]  <= 32'd2; ram[10] <= 32'd3; ram[11] <= 32'd4;
+            ram[12] <= 32'd5; ram[13] <= 32'd6; ram[14] <= 32'd7; ram[15] <= 32'd8;
+            // V0 mask words at byte addr 0x40 (words 16..23): 0x55555555
+            for (i = 16; i < 24; i = i + 1) begin
+                ram[i] <= 32'h55555555;
+            end
+            // Zero vector words at byte addr 0x60 (words 24..31)
+            for (i = 24; i < 32; i = i + 1) begin
+                ram[i] <= 32'd0;
             end
         end else begin
             // Read channel
             if (m_axi_arvalid && m_axi_arready) begin
                 m_axi_arready <= 1'b0;
                 m_axi_rvalid  <= 1'b1;
-                m_axi_rdata   <= ram[m_axi_araddr[5:2]];
+                ar_base       <= m_axi_araddr[7:2];
+                m_axi_rdata   <= ram[m_axi_araddr[7:2]];
                 m_axi_rlast   <= 1'b0;
                 r_beat        <= 3'd1;
             end else if (m_axi_rvalid && m_axi_rready) begin
                 if (r_beat == 3'd7) begin
-                    m_axi_rdata   <= ram[r_beat];
+                    m_axi_rdata   <= ram[ar_base + 6'd7];
                     m_axi_rlast   <= 1'b1;
                     r_beat        <= 3'd0;
                 end else if (m_axi_rlast) begin
@@ -144,19 +165,26 @@ module tb_rvv_processor;
                     m_axi_rlast   <= 1'b0;
                     m_axi_arready <= 1'b1;
                 end else begin
-                    m_axi_rdata <= ram[r_beat];
+                    m_axi_rdata <= ram[ar_base + {3'd0, r_beat}];
                     r_beat      <= r_beat + 3'd1;
                 end
             end
 
             // Write channel
+            if (m_axi_awvalid && m_axi_awready) begin
+                m_axi_awready <= 1'b0;
+                aw_base       <= m_axi_awaddr[7:2];
+                w_beat        <= 3'd0;
+            end
             if (m_axi_wvalid && m_axi_wready) begin
-                ram[m_axi_awaddr[5:2]] <= m_axi_wdata;
+                ram[aw_base + {3'd0, w_beat}] <= m_axi_wdata;
+                w_beat <= w_beat + 3'd1;
                 if (m_axi_wlast) begin
                     m_axi_bvalid <= 1'b1;
                 end
             end else if (m_axi_bvalid && m_axi_bready) begin
-                m_axi_bvalid <= 1'b0;
+                m_axi_bvalid  <= 1'b0;
+                m_axi_awready <= 1'b1;
             end
         end
     end
@@ -222,70 +250,138 @@ module tb_rvv_processor;
             fail_count = fail_count + 1;
         end
 
-        // Preload Vector Registers V1 and V2
-        dut.u_rf.vreg[1] = {32'd80, 32'd70, 32'd60, 32'd50, 32'd40, 32'd30, 32'd20, 32'd10};
-        dut.u_rf.vreg[2] = {32'd8,  32'd7,  32'd6,  32'd5,  32'd4,  32'd3,  32'd2,  32'd1};
+        // Preload Vector Registers V1, V2, V0, V7, V9 via Genuine AXI4 DMA Loads (vle32.v)
+        // V1 <- ram[0..7]   (byte 0x00): {80, 70, 60, 50, 40, 30, 20, 10}
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd1, 7'b0000111}; // vle32.v v1, (x1)
+        rs1_val    <= 32'h0000_0000;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
 
-        // TEST 3: Vector Addition (vadd.vv v3, v1, v2)
+        // V2 <- ram[8..15]  (byte 0x20): {8, 7, 6, 5, 4, 3, 2, 1}
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd2, 7'b0000111}; // vle32.v v2, (x1)
+        rs1_val    <= 32'h0000_0020;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
+
+        // V0 <- ram[16..23] (byte 0x40): 0x55555555 x 8
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd0, 7'b0000111}; // vle32.v v0, (x1)
+        rs1_val    <= 32'h0000_0040;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
+
+        // V7 <- ram[24..31] (byte 0x60): zeros
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd7, 7'b0000111}; // vle32.v v7, (x1)
+        rs1_val    <= 32'h0000_0060;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
+
+        // V9 <- ram[24..31] (byte 0x60): zeros
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd9, 7'b0000111}; // vle32.v v9, (x1)
+        rs1_val    <= 32'h0000_0060;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
+
+        // TEST 3: Vector Addition (vadd.vv v3, v1, v2) + AXI Store Verify
         $display("\n[TEST 3] Executing vadd.vv v3, v1, v2 (Vector-Vector Add)...");
         @(posedge clk);
         inst_valid <= 1'b1;
-        // funct6=000000, vm=1, vs2=v1, vs1=v2, funct3=000, vd=v3, opcode=1010111
         inst <= {6'b000000, 1'b1, 5'd1, 5'd2, 3'b000, 5'd3, 7'b1010111};
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        // Store V3 to ram[40..47] (byte 0xA0) via vse32.v
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd3, 7'b0100111}; // vse32.v v3, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[3][31:0] == 32'd11 && dut.u_rf.vreg[3][63:32] == 32'd22) begin
-            $display("-> TEST 3 PASSED: vadd.vv result correct. V3[0]=%0d, V3[1]=%0d.",
-                     dut.u_rf.vreg[3][31:0], dut.u_rf.vreg[3][63:32]);
+        if (ram[40] == 32'd11 && ram[41] == 32'd22 && ram[47] == 32'd88) begin
+            $display("-> TEST 3 PASSED: vadd.vv result correct via AXI store. V3[0]=%0d, V3[1]=%0d, V3[7]=%0d.",
+                     ram[40], ram[41], ram[47]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 3 FAILED: vadd.vv mismatch: V3[0]=%0d.", dut.u_rf.vreg[3][31:0]);
+            $display("-> TEST 3 FAILED: vadd.vv mismatch: V3[0]=%0d, V3[1]=%0d.", ram[40], ram[41]);
             fail_count = fail_count + 1;
         end
 
-        // TEST 4: Vector-Scalar Addition (vadd.vx v4, v1, rs1=5)
+        // TEST 4: Vector-Scalar Addition (vadd.vx v4, v1, rs1=5) + AXI Store Verify
         $display("\n[TEST 4] Executing vadd.vx v4, v1, rs1=5 (Scalar Broadcast Add)...");
         @(posedge clk);
         inst_valid <= 1'b1;
-        // funct6=000000, vm=1, vs2=v1, rs1=x5, funct3=100, vd=v4, opcode=1010111
         inst <= {6'b000000, 1'b1, 5'd1, 5'd5, 3'b100, 5'd4, 7'b1010111};
         rs1_val <= 32'd5;
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd4, 7'b0100111}; // vse32.v v4, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[4][31:0] == 32'd15 && dut.u_rf.vreg[4][63:32] == 32'd25) begin
-            $display("-> TEST 4 PASSED: vadd.vx scalar broadcast correct. V4[0]=%0d, V4[1]=%0d.",
-                     dut.u_rf.vreg[4][31:0], dut.u_rf.vreg[4][63:32]);
+        if (ram[40] == 32'd15 && ram[41] == 32'd25 && ram[47] == 32'd85) begin
+            $display("-> TEST 4 PASSED: vadd.vx scalar broadcast correct via AXI store. V4[0]=%0d, V4[1]=%0d.",
+                     ram[40], ram[41]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 4 FAILED: vadd.vx mismatch.");
+            $display("-> TEST 4 FAILED: vadd.vx mismatch: V4[0]=%0d.", ram[40]);
             fail_count = fail_count + 1;
         end
 
-        // TEST 5: Vector Multiplication (vmul.vv v5, v1, v2)
+        // TEST 5: Vector Multiplication (vmul.vv v5, v1, v2) + AXI Store Verify
         $display("\n[TEST 5] Executing vmul.vv v5, v1, v2 (Vector Multiplication)...");
         @(posedge clk);
         inst_valid <= 1'b1;
-        // funct6=100101, vm=1, vs2=v1, vs1=v2, funct3=010, vd=v5, opcode=1010111
         inst <= {6'b100101, 1'b1, 5'd1, 5'd2, 3'b010, 5'd5, 7'b1010111};
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd5, 7'b0100111}; // vse32.v v5, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[5][31:0] == 32'd10 && dut.u_rf.vreg[5][63:32] == 32'd40) begin
-            $display("-> TEST 5 PASSED: vmul.vv result correct. V5[0]=%0d (10*1), V5[1]=%0d (20*2).",
-                     dut.u_rf.vreg[5][31:0], dut.u_rf.vreg[5][63:32]);
+        if (ram[40] == 32'd10 && ram[41] == 32'd40 && ram[47] == 32'd640) begin
+            $display("-> TEST 5 PASSED: vmul.vv result correct via AXI store. V5[0]=%0d, V5[1]=%0d, V5[7]=%0d.",
+                     ram[40], ram[41], ram[47]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 5 FAILED: vmul.vv mismatch: V5[0]=%0d, V5[1]=%0d.",
-                     dut.u_rf.vreg[5][31:0], dut.u_rf.vreg[5][63:32]);
+            $display("-> TEST 5 FAILED: vmul.vv mismatch: V5[0]=%0d, V5[1]=%0d.", ram[40], ram[41]);
             fail_count = fail_count + 1;
         end
 
-        // TEST 6: Vector Bitwise XOR (vxor.vv v6, v1, v2)
+        // TEST 6: Vector Bitwise XOR (vxor.vv v6, v1, v2) + AXI Store Verify
         $display("\n[TEST 6] Executing vxor.vv v6, v1, v2 (Bitwise XOR)...");
         @(posedge clk);
         inst_valid <= 1'b1;
@@ -293,13 +389,21 @@ module tb_rvv_processor;
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd6, 7'b0100111}; // vse32.v v6, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[6][31:0] == (32'd10 ^ 32'd1)) begin
-            $display("-> TEST 6 PASSED: vxor.vv bitwise XOR verified: V6[0]=0x%08X.",
-                     dut.u_rf.vreg[6][31:0]);
+        if (ram[40] == (32'd10 ^ 32'd1) && ram[47] == (32'd80 ^ 32'd8)) begin
+            $display("-> TEST 6 PASSED: vxor.vv bitwise XOR verified: V6[0]=0x%08X, V6[7]=0x%08X.",
+                     ram[40], ram[47]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 6 FAILED: vxor.vv mismatch.");
+            $display("-> TEST 6 FAILED: vxor.vv mismatch: V6[0]=0x%08X.", ram[40]);
             fail_count = fail_count + 1;
         end
 
@@ -307,7 +411,6 @@ module tb_rvv_processor;
         $display("\n[TEST 7] Dynamic Reconfiguration to SEW=8-bit (vsetvli AVL=32)...");
         @(posedge clk);
         inst_valid <= 1'b1;
-        // SEW=8 is 000, LMUL=1 is 000
         inst <= {4'b0000, 1'b0, 1'b0, 3'b000, 3'b000, 5'd1, 3'b111, 5'd1, 7'b1010111};
         rs1_val <= 32'd32;
         @(posedge clk);
@@ -322,24 +425,29 @@ module tb_rvv_processor;
             fail_count = fail_count + 1;
         end
 
-        // TEST 8: Masked Vector Addition with V0 (vm=0)
+        // TEST 8: Masked Vector Addition with V0 (vm=0) + AXI Store Verify
         $display("\n[TEST 8] Masked Vector Addition via Register V0 (vm=0)...");
-        // Set V0 with alternating mask: 0x55555555
-        dut.u_rf.vreg[0] = 256'h5555555555555555555555555555555555555555555555555555555555555555;
-        dut.u_rf.vreg[7] = 256'h0;
         @(posedge clk);
         inst_valid <= 1'b1;
-        // vm=0 (masked), vs2=v1, vs1=v2, vd=v7
         inst <= {6'b000000, 1'b0, 5'd1, 5'd2, 3'b000, 5'd7, 7'b1010111};
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd7, 7'b0100111}; // vse32.v v7, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[7][7:0] == (dut.u_rf.vreg[1][7:0] + dut.u_rf.vreg[2][7:0])) begin
-            $display("-> TEST 8 PASSED: Masked lane 0 updated while masked-out lane preserved.");
+        // V0 = 0x5555... -> byte lane 0 active (10+1=11), byte lane 1 masked-off (0)
+        if (ram[40][7:0] == 8'd11 && ram[40][15:8] == 8'd0) begin
+            $display("-> TEST 8 PASSED: Masked lane 0 updated (11) while masked-out lane 1 preserved (0).");
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 8 FAILED: Masking behavior mismatch.");
+            $display("-> TEST 8 FAILED: Masking behavior mismatch: ram[40]=0x%08X.", ram[40]);
             fail_count = fail_count + 1;
         end
 
@@ -352,46 +460,57 @@ module tb_rvv_processor;
         inst_valid <= 1'b0;
         @(posedge clk);
 
-        // TEST 9: Vector Reduction Sum (vredsum.vs v8, v2, v0)
+        // TEST 9: Vector Reduction Sum (vredsum.vs v8, v2, v9) + AXI Store Verify
         $display("\n[TEST 9] Executing vredsum.vs (Vector Reduction Sum across 8 elements)...");
-        // V2 elements = 1, 2, 3, 4, 5, 6, 7, 8 -> Sum = 36
-        dut.u_rf.vreg[9] = 256'd0; // initial scalar accum = 0
         @(posedge clk);
         inst_valid <= 1'b1;
         inst <= {6'b000001, 1'b1, 5'd2, 5'd9, 3'b010, 5'd8, 7'b1010111};
         @(posedge clk);
         inst_valid <= 1'b0;
         @(posedge clk);
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst       <= {12'h0, 5'd1, 3'b110, 5'd8, 7'b0100111}; // vse32.v v8, (x1)
+        rs1_val    <= 32'h0000_00A0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[8][31:0] == 32'd36) begin
-            $display("-> TEST 9 PASSED: vredsum.vs reduction sum correct: Sum = %0d (expected 36).",
-                     dut.u_rf.vreg[8][31:0]);
+        if (ram[40] == 32'd36) begin
+            $display("-> TEST 9 PASSED: vredsum.vs reduction sum correct via AXI store: Sum = %0d (expected 36).", ram[40]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 9 FAILED: vredsum.vs mismatch: Sum = %0d.", dut.u_rf.vreg[8][31:0]);
+            $display("-> TEST 9 FAILED: vredsum.vs mismatch: Sum = %0d.", ram[40]);
             fail_count = fail_count + 1;
         end
 
-        // TEST 10: Vector Unit-Stride Load (vle32.v v10, (rs1)) via AXI4 Master
-        $display("\n[TEST 10] Vector Unit-Stride Load (vle32.v) via AXI4 Master Burst...");
+        // TEST 10: Vector Unit-Stride Load & Store Roundtrip (vle32.v v10 -> vse32.v v10)
+        $display("\n[TEST 10] Vector Unit-Stride Load/Store (vle32.v -> vse32.v) via AXI4 Master Burst...");
         @(posedge clk);
         inst_valid <= 1'b1;
-        inst <= {12'h0, 5'd1, 3'b110, 5'd10, 7'b0000111}; // vle32.v v10, (x1)
-        rs1_val <= 32'h0000_0000;
+        inst <= {12'h0, 5'd1, 3'b110, 5'd10, 7'b0000111}; // vle32.v v10, (x1) from ram[32..39]
+        rs1_val <= 32'h0000_0080;
         @(posedge clk);
         inst_valid <= 1'b0;
-
-        // Await LSU completion
-        @(posedge dut.u_lsu.lsu_done);
+        @(posedge core_done);
         @(posedge clk);
-        @(posedge clk); // Allow register file write to complete
+
+        @(posedge clk);
+        inst_valid <= 1'b1;
+        inst <= {12'h0, 5'd1, 3'b110, 5'd10, 7'b0100111}; // vse32.v v10, (x1) to ram[48..55]
+        rs1_val <= 32'h0000_00C0;
+        @(posedge clk);
+        inst_valid <= 1'b0;
+        @(posedge core_done);
+        @(posedge clk);
         #1;
-        if (dut.u_rf.vreg[10][31:0] == 32'h1000) begin
-            $display("-> TEST 10 PASSED: AXI4 256-bit burst vector load completed. V10[0] = 0x%08X.",
-                     dut.u_rf.vreg[10][31:0]);
+        if (ram[48] == 32'h1020 && ram[55] == 32'h1027) begin
+            $display("-> TEST 10 PASSED: AXI4 256-bit load/store roundtrip completed. ram[48]=0x%08X, ram[55]=0x%08X.",
+                     ram[48], ram[55]);
             pass_count = pass_count + 1;
         end else begin
-            $display("-> TEST 10 FAILED: Vector LSU load error.");
+            $display("-> TEST 10 FAILED: Vector LSU roundtrip error: ram[48]=0x%08X, ram[55]=0x%08X.", ram[48], ram[55]);
             fail_count = fail_count + 1;
         end
 
