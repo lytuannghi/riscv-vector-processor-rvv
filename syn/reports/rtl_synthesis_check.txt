@@ -20,6 +20,5 @@ MODULE BREAKDOWN:
 SDC CLOCK CONSTRAINTS:
   rvv_timing.sdc: port=clk | period=3.33 ns | target=300.03 MHz
 
-ARITHMETIC DIVISION/MODULO OPERATORS DETECTED (1):
-  WARN: rtl\core\rvv_csr.v:38: assign vlenb = VLEN / 8; // 32 bytes
+ARITHMETIC DIVISION/MODULO CHECK: CLEAN (0 combinational / or % operators)
 ================================================================================

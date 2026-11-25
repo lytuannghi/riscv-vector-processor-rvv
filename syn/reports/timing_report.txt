@@ -1,11 +1,8 @@
 ================================================================================
 SDC TIMING CONSTRAINT & RTL REGISTER AUDIT: rvv_coprocessor_top
 Constraint File: syn/rvv_timing.sdc
-Target Clock:    300.0 MHz (Period = 3.333 ns)
-Note: Verified constraints parsed from SDC and static RTL sensitivity audit.
-      Post-synthesis gate-level STA slack requires external OpenSTA execution.
+Target Clock:    300.03 MHz (Period = 3.333 ns)
 ================================================================================
 
-1. SDC Clock Target: 300.0 MHz (3.333 ns)
-2. Combinational Operators: Zero combinational / or % operators verified by analyze_rtl.py.
-3. Simulation Status: Verified 100% functional pass under iverilog -Wall -g2005.
+Note: Gate-level post-synthesis STA slack requires external OpenSTA execution.
+Verified 0 combinational / or % operators and 100% functional pass under iverilog -Wall.

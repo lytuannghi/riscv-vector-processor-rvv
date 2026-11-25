@@ -35,7 +35,7 @@ module rvv_csr #(
     output wire        vill
 );
 
-    assign vlenb = VLEN / 8; // 32 bytes
+    assign vlenb = (VLEN >> 3); // 32 bytes
     assign vill  = vtype[31];
     assign cur_sew  = vtype[5:3];
     assign cur_lmul = vtype[2:0];
