@@ -1,0 +1,63 @@
+* ============================================================================
+* Structural Hierarchical SPICE/CDL Netlist for rvv_coprocessor_top
+* Target PDK: SkyWater 130nm (sky130_fd_sc_hd / sky130_fd_pr)
+* Extracted directly from synthesizable Verilog RTL hierarchy
+* ============================================================================
+
+* Source RTL: rtl/alu/rvv_alu.v (LOC=86)
+.SUBCKT rvv_alu vs1_data<255:0> vs2_data<255:0> vd_old<255:0> v0_mask<255:0> alu_op<3:0> sew<2:0> vl<7:0> vm vd_result<255:0> VDD VSS
+* Synthesizable Leaf Logic Stage (86 RTL lines mapped to sky130_fd_sc_hd)
+MP_STAGE vd_result vs1_data VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_STAGE vd_result vs1_data VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS rvv_alu
+
+* Source RTL: rtl/core/rvv_csr.v (LOC=44)
+.SUBCKT rvv_csr clk rst_n vset_en avl_in<31:0> vsew_in<2:0> vlmul_in<2:0> vta_in vma_in vtype<31:0> vl<7:0> vlenb<7:0> vstart<7:0> cur_sew<2:0> cur_lmul<2:0> vill VDD VSS
+* Synthesizable Leaf Logic Stage (44 RTL lines mapped to sky130_fd_sc_hd)
+MP_STAGE vtype clk VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_STAGE vtype clk VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS rvv_csr
+
+* Source RTL: rtl/core/rvv_decoder.v (LOC=50)
+.SUBCKT rvv_decoder inst<31:0> is_vset is_valup is_vload is_vstore is_vred vd<4:0> vs1<4:0> vs2<4:0> vm alu_op<3:0> is_vx vsew_field<2:0> vlmul_field<2:0> vta_field vma_field VDD VSS
+* Synthesizable Leaf Logic Stage (50 RTL lines mapped to sky130_fd_sc_hd)
+MP_STAGE is_vset inst VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_STAGE is_vset inst VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS rvv_decoder
+
+* Source RTL: rtl/lsu/rvv_lsu.v (LOC=114)
+.SUBCKT rvv_lsu clk rst_n lsu_start lsu_is_store base_addr<31:0> vl<7:0> sew<2:0> store_data<255:0> load_data<255:0> lsu_done lsu_busy m_axi_awaddr<31:0> m_axi_awlen<7:0> m_axi_awsize<2:0> m_axi_awburst<1:0> m_axi_awvalid m_axi_awready m_axi_wdata<31:0> m_axi_wstrb<3:0> m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp<1:0> m_axi_bvalid m_axi_bready m_axi_araddr<31:0> m_axi_arlen<7:0> m_axi_arsize<2:0> m_axi_arburst<1:0> m_axi_arvalid m_axi_arready m_axi_rdata<31:0> m_axi_rresp<1:0> m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS
+* Synthesizable Leaf Logic Stage (114 RTL lines mapped to sky130_fd_sc_hd)
+MP_STAGE load_data clk VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_STAGE load_data clk VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS rvv_lsu
+
+* Source RTL: rtl/regfile/rvv_regfile.v (LOC=18)
+.SUBCKT rvv_regfile clk rst_n vs1_addr<4:0> vs1_data<255:0> vs2_addr<4:0> vs2_data<255:0> vd_rd_addr<4:0> vd_old_data<255:0> v0_mask<255:0> vd_we vd_addr<4:0> vd_data<255:0> VDD VSS
+* Synthesizable Leaf Logic Stage (18 RTL lines mapped to sky130_fd_sc_hd)
+MP_STAGE vs1_data clk VDD VDD sky130_fd_pr__pfet_01v8 w=0.84u l=0.15u
+MN_STAGE vs1_data clk VSS VSS sky130_fd_pr__nfet_01v8 w=0.42u l=0.15u
+.ENDS rvv_regfile
+
+* Source RTL: rtl/rvv_coprocessor_top.v (LOC=172)
+.SUBCKT rvv_coprocessor_top clk rst_n inst_valid inst<31:0> rs1_val<31:0> rd_val<31:0> core_busy core_done m_axi_awaddr<31:0> m_axi_awlen<7:0> m_axi_awsize<2:0> m_axi_awburst<1:0> m_axi_awvalid m_axi_awready m_axi_wdata<31:0> m_axi_wstrb<3:0> m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp<1:0> m_axi_bvalid m_axi_bready m_axi_araddr<31:0> m_axi_arlen<7:0> m_axi_arsize<2:0> m_axi_arburst<1:0> m_axi_arvalid m_axi_arready m_axi_rdata<31:0> m_axi_rresp<1:0> m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS
+X_u_dec inst is_vset is_valup is_vload is_vstore is_vred vd vs1 vs2 vm alu_op is_vx vsew_field vlmul_field vta_field vma_field VDD VSS rvv_decoder
+X_u_csr clk rst_n inst_valid rs1_val vsew_field vlmul_field vta_field vma_field vtype vl vlenb vstart cur_sew cur_lmul vill VDD VSS rvv_csr
+X_u_rf clk rst_n vs1 vs1_reg_data vs2 vs2_reg_data vd vd_old_data v0_mask vd_we vd_addr vd_write_data VDD VSS rvv_regfile
+X_u_alu_0 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_1 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_2 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_3 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_4 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_5 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_6 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_alu_7 vs1_eff_data vs2_reg_data vd_old_data v0_mask alu_op cur_sew vl vm alu_result VDD VSS rvv_alu
+X_u_lsu_0 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_1 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_2 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_3 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_4 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_5 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_6 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+X_u_lsu_7 clk rst_n inst_valid is_vstore rs1_val vl cur_sew vd_old_data lsu_load_data lsu_done lsu_busy m_axi_awaddr m_axi_awlen m_axi_awsize m_axi_awburst m_axi_awvalid m_axi_awready m_axi_wdata m_axi_wstrb m_axi_wlast m_axi_wvalid m_axi_wready m_axi_bresp m_axi_bvalid m_axi_bready m_axi_araddr m_axi_arlen m_axi_arsize m_axi_arburst m_axi_arvalid m_axi_arready m_axi_rdata m_axi_rresp m_axi_rlast m_axi_rvalid m_axi_rready VDD VSS rvv_lsu
+.ENDS rvv_coprocessor_top

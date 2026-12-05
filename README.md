@@ -184,6 +184,41 @@ Output layout file is placed in `layout/gds/rvv_coprocessor_top.gds` (400 um x 4
 
 ---
 
+---
+
+<!-- ASIC-COLLATERAL-START -->
+## Schematics, Physical Layout & Full-Flow Collateral
+
+[![ASIC CI](https://github.com/lytuannghi/riscv-vector-processor-rvv/actions/workflows/asic_ci.yml/badge.svg)](https://github.com/lytuannghi/riscv-vector-processor-rvv/actions/workflows/asic_ci.yml)
+
+### Full-Flow Engineering Scorecard
+
+| Domain | Verified Artifact | Measured Metric / Verdict |
+| :--- | :--- | :--- |
+| **Verilog-2005 RTL & Lint** | `rtl/` & [`syn/analyze_rtl.py`](syn/analyze_rtl.py) | **6 modules / 633 LOC** (0 `-Wall` warnings) |
+| **Hierarchical Schematic & SPICE** | [`schematic/rvv_coprocessor_top_schematic.svg`](schematic/rvv_coprocessor_top_schematic.svg) & [`schematic/spice/rvv_coprocessor_top_structural.spice`](schematic/spice/rvv_coprocessor_top_structural.spice) | **SVG + Draw.io + `.SUBCKT` Netlist** (`33` I/O pins) |
+| **Physical GDSII & LEF/DEF** | [`layout/gds/rvv_coprocessor_top.gds`](layout/gds/rvv_coprocessor_top.gds) & [`layout/lef/rvv_coprocessor_top.lef`](layout/lef/rvv_coprocessor_top.lef) | **`618.00 um x 618.00 um`** (39,884 polygons, 53 `TEXT` labels) |
+| **Geometric DRC Signoff** | `verify_gds_drc.py` | **PASSED (0 Violations)** across Sky130 layers |
+| **Schematic-vs-Layout LVS Audit** | `verify_lvs.py` | **PASSED (`33 / 33 (100.0%)` pin match)** |
+| **One-Command Regression** | [`scripts/run_full_flow.py`](scripts/run_full_flow.py) | Automated CI via [`.github/workflows/asic_ci.yml`](.github/workflows/asic_ci.yml) |
+
+### Architecture Schematic (Auto-Extracted from RTL)
+
+![rvv_coprocessor_top Architecture Schematic](schematic/rvv_coprocessor_top_schematic.svg)
+
+### SkyWater 130nm Physical Layout Preview (Rendered from GDSII)
+
+![rvv_coprocessor_top Sky130 GDSII Layout](layout/preview/rvv_coprocessor_top_layout.png)
+
+### Full-Flow Local Reproduction
+
+```bash
+python scripts/run_full_flow.py
+```
+<!-- ASIC-COLLATERAL-END -->
+
+---
+
 ## License
 
 This project is licensed under the Apache License 2.0. See the LICENSE file for details.

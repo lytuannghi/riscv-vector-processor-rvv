@@ -1,0 +1,323 @@
+VERSION 5.8 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+# Technology: SkyWater 130nm (1 DBU = 1 nm)
+
+MACRO rvv_coprocessor_top
+  CLASS BLOCK ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 618.000 BY 618.000 ;
+  SYMMETRY X Y R90 ;
+  PIN clk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 78.166 19.000 81.166 24.000 ;
+    END
+  END clk
+  PIN rst_n
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 135.500 19.000 138.500 24.000 ;
+    END
+  END rst_n
+  PIN inst_valid
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 192.833 19.000 195.833 24.000 ;
+    END
+  END inst_valid
+  PIN inst
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 250.166 19.000 253.166 24.000 ;
+    END
+  END inst
+  PIN rs1_val
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 307.500 19.000 310.500 24.000 ;
+    END
+  END rs1_val
+  PIN rd_val
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 364.833 19.000 367.833 24.000 ;
+    END
+  END rd_val
+  PIN core_busy
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 422.166 19.000 425.166 24.000 ;
+    END
+  END core_busy
+  PIN core_done
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 479.500 19.000 482.500 24.000 ;
+    END
+  END core_done
+  PIN m_axi_awaddr
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 536.833 19.000 539.833 24.000 ;
+    END
+  END m_axi_awaddr
+  PIN m_axi_awlen
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 78.166 594.000 81.166 599.000 ;
+    END
+  END m_axi_awlen
+  PIN m_axi_awsize
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 135.500 594.000 138.500 599.000 ;
+    END
+  END m_axi_awsize
+  PIN m_axi_awburst
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 192.833 594.000 195.833 599.000 ;
+    END
+  END m_axi_awburst
+  PIN m_axi_awvalid
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 250.166 594.000 253.166 599.000 ;
+    END
+  END m_axi_awvalid
+  PIN m_axi_awready
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 307.500 594.000 310.500 599.000 ;
+    END
+  END m_axi_awready
+  PIN m_axi_wdata
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 364.833 594.000 367.833 599.000 ;
+    END
+  END m_axi_wdata
+  PIN m_axi_wstrb
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 422.166 594.000 425.166 599.000 ;
+    END
+  END m_axi_wstrb
+  PIN m_axi_wlast
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 479.500 594.000 482.500 599.000 ;
+    END
+  END m_axi_wlast
+  PIN m_axi_wvalid
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met2 ;
+      RECT 536.833 594.000 539.833 599.000 ;
+    END
+  END m_axi_wvalid
+  PIN m_axi_wready
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 78.166 24.000 81.166 ;
+    END
+  END m_axi_wready
+  PIN m_axi_bresp
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 135.500 24.000 138.500 ;
+    END
+  END m_axi_bresp
+  PIN m_axi_bvalid
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 192.833 24.000 195.833 ;
+    END
+  END m_axi_bvalid
+  PIN m_axi_bready
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 250.166 24.000 253.166 ;
+    END
+  END m_axi_bready
+  PIN m_axi_araddr
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 307.500 24.000 310.500 ;
+    END
+  END m_axi_araddr
+  PIN m_axi_arlen
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 364.833 24.000 367.833 ;
+    END
+  END m_axi_arlen
+  PIN m_axi_arsize
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 422.166 24.000 425.166 ;
+    END
+  END m_axi_arsize
+  PIN m_axi_arburst
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 479.500 24.000 482.500 ;
+    END
+  END m_axi_arburst
+  PIN m_axi_arvalid
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 19.000 536.833 24.000 539.833 ;
+    END
+  END m_axi_arvalid
+  PIN m_axi_arready
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 78.166 599.000 81.166 ;
+    END
+  END m_axi_arready
+  PIN m_axi_rdata
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 135.500 599.000 138.500 ;
+    END
+  END m_axi_rdata
+  PIN m_axi_rresp
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 192.833 599.000 195.833 ;
+    END
+  END m_axi_rresp
+  PIN m_axi_rlast
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 250.166 599.000 253.166 ;
+    END
+  END m_axi_rlast
+  PIN m_axi_rvalid
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 307.500 599.000 310.500 ;
+    END
+  END m_axi_rvalid
+  PIN m_axi_rready
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 364.833 599.000 367.833 ;
+    END
+  END m_axi_rready
+  PIN NC_PAD_33
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 422.166 599.000 425.166 ;
+    END
+  END NC_PAD_33
+  PIN NC_PAD_34
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 479.500 599.000 482.500 ;
+    END
+  END NC_PAD_34
+  PIN NC_PAD_35
+    DIRECTION INOUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER met3 ;
+      RECT 594.000 536.833 599.000 539.833 ;
+    END
+  END NC_PAD_35
+  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met5 ;
+      RECT 26.000 26.000 592.000 31.000 ;
+    END
+  END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met5 ;
+      RECT 26.000 34.000 592.000 39.000 ;
+    END
+  END VSS
+  OBS
+    LAYER met4 ;
+      RECT 26.000 26.000 592.000 592.000 ;
+    LAYER met5 ;
+      RECT 26.000 26.000 592.000 592.000 ;
+  END
+END rvv_coprocessor_top
+
+END LIBRARY
